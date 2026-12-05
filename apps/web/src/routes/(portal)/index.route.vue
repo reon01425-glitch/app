@@ -6,7 +6,6 @@ import Button from '@southneuhof/loom/components/base/Button.vue'
 import Card from '@southneuhof/loom/components/base/Card.vue'
 import Chip from '@southneuhof/loom/components/base/Chip.vue'
 import Icon from '@southneuhof/loom/components/base/Icon.vue'
-import { commodityPhotos } from '@/assets/commodities/photos'
 import { gisLayers, type GisGroupId } from '@/components/maps/gisCatalog'
 import type { EwsFilters } from '@/components/maps/ewsFilters'
 import { useEwsStations } from '@/components/maps/useEwsStations'
@@ -52,13 +51,6 @@ const availableLayerCount = computed(() => {
 })
 const availableDatasetCount = computed(() => availableCodes.value.length)
 const warningStationCount = computed(() => ewsStations.value.filter((station) => station.statusCode === 'warning').length)
-
-const featuredCommodities = [
-  { name: 'Durian', photo: commodityPhotos.durian! },
-  { name: 'Alpukat', photo: commodityPhotos.alpukat! },
-  { name: 'Rambutan', photo: commodityPhotos.rambutan! },
-  { name: 'Mangga', photo: commodityPhotos.mangga! },
-]
 
 const citizenSteps = [
   {
@@ -188,26 +180,70 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <Card variant="outlined" color="surfaceContainerLowest" class="gap-4 rounded-2xl p-5">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Akses Cepat Wilayah</p>
-              <p class="mt-1 text-base font-semibold text-on-surface">Peta Terpadu Desa Kalongan</p>
+        <Card variant="outlined" color="surfaceContainerLowest" class="gap-5 rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <h2 class="text-base font-semibold tracking-tight text-on-surface">Peta Terpadu Desa Kalongan</h2>
+              <p class="text-xs leading-relaxed text-on-surface-variant">Skema rute evakuasi dua tahap dan akses cepat lapisan peta desa.</p>
             </div>
-            <Chip color="tertiary" variant="tonal" class="text-xs font-medium">-7.13528, 110.44667</Chip>
+            <Chip color="tertiary" variant="tonal" class="shrink-0 text-xs font-medium tabular-nums">-7.13528, 110.44667</Chip>
           </div>
 
-          <div class="grid grid-cols-4 gap-2" aria-label="Galeri komoditas buah Progeo Desa Kalongan">
-            <figure v-for="item in featuredCommodities" :key="item.name" class="overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container">
-              <img :src="item.photo.url" :alt="`Komoditas ${item.name}`" class="aspect-[4/3] w-full object-cover" loading="lazy" />
-              <figcaption class="truncate px-1.5 py-1 text-center text-[11px] font-medium text-on-surface-variant">{{ item.name }}</figcaption>
-            </figure>
+          <div class="space-y-3 rounded-xl border border-outline-variant/60 bg-surface-container-low p-3.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-on-surface">Alur Evakuasi Dua Tahap</span>
+              <span class="font-medium text-on-surface-variant tabular-nums">Longsor → TES → TEA</span>
+            </div>
+
+            <svg viewBox="0 0 320 56" class="h-14 w-full" aria-hidden="true">
+              <line x1="16" y1="48" x2="304" y2="48" class="stroke-outline-variant" stroke-width="1" stroke-dasharray="4 4" />
+              <polyline points="28,34 88,34 118,22 160,22" fill="none" stroke="#c2410c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+              <polyline points="160,22 216,22 246,30 292,30" fill="none" stroke="#1d4ed8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="28" cy="34" r="6" fill="#b91c1c" stroke="#ffffff" stroke-width="2" />
+              <circle cx="160" cy="22" r="7" fill="#047857" stroke="#ffffff" stroke-width="2" />
+              <circle cx="292" cy="30" r="8" fill="#7e22ce" stroke="#ffffff" stroke-width="2" />
+            </svg>
+
+            <ol class="grid grid-cols-3 gap-2 border-t border-outline-variant/50 pt-3 text-xs">
+              <li class="min-w-0">
+                <div class="flex items-center gap-1.5 font-semibold text-on-surface">
+                  <span aria-hidden="true" class="size-2.5 shrink-0 rounded-full bg-[#b91c1c]" />
+                  <span class="truncate">Titik Longsor</span>
+                </div>
+                <p class="mt-0.5 truncate text-[11px] text-on-surface-variant">Zona awal</p>
+              </li>
+              <li class="min-w-0">
+                <div class="flex items-center gap-1.5 font-semibold text-on-surface">
+                  <span aria-hidden="true" class="size-2.5 shrink-0 rounded-full bg-[#047857]" />
+                  <span class="truncate">Titik TES</span>
+                </div>
+                <p class="mt-0.5 truncate text-[11px] text-on-surface-variant">Evakuasi sementara</p>
+              </li>
+              <li class="min-w-0">
+                <div class="flex items-center gap-1.5 font-semibold text-on-surface">
+                  <span aria-hidden="true" class="size-2.5 shrink-0 rounded-full bg-[#7e22ce]" />
+                  <span class="truncate">Titik TEA</span>
+                </div>
+                <p class="mt-0.5 truncate text-[11px] text-on-surface-variant">Evakuasi akhir</p>
+              </li>
+            </ol>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/60 pt-3 text-xs text-on-surface-variant">
-            <span>Tematik kebencanaan, evakuasi &amp; profil dusun</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/60 pt-3">
+            <RouterLink :to="{ path: '/map', query: { preset: 'batas-wilayah' } }" custom v-slot="{ href, navigate }">
+              <Button variant="text" :href="href" class="h-9 min-w-0 px-2.5 text-xs font-medium" @click="navigate">
+                <template #icon>
+                  <span aria-hidden="true"><Icon name="map-2" size="sm" /></span>
+                </template>
+                Batas Wilayah &amp; Dusun
+              </Button>
+            </RouterLink>
+
             <RouterLink :to="{ path: '/map', query: { preset: 'jalur-evakuasi' } }" custom v-slot="{ href, navigate }">
-              <Button variant="text" :href="href" class="h-8 min-w-0 px-2 text-xs font-semibold" @click="navigate">
+              <Button variant="tonal" :href="href" class="h-9 min-w-0 px-3.5 text-xs font-semibold" @click="navigate">
+                <template #icon>
+                  <span aria-hidden="true"><Icon name="route" size="sm" /></span>
+                </template>
                 Jalur Evakuasi
                 <template #trailing-icon><Icon name="arrow-right" size="sm" /></template>
               </Button>
