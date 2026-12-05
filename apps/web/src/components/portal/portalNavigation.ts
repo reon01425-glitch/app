@@ -152,6 +152,11 @@ export function isPortalNavItemActive(item: PortalNavItem, route: Pick<RouteLoca
   return route.path === item.path
 }
 
+export function resolvePortalNavTarget(item: PortalNavItem, route: Pick<RouteLocationNormalizedLoaded, 'path' | 'query' | 'hash'>): RouteLocationRaw {
+  if (item.preset && isPortalNavItemActive(item, route)) return { path: '/map' }
+  return item.to
+}
+
 export function resolvePortalPageContext(route: Pick<RouteLocationNormalizedLoaded, 'path' | 'query' | 'hash'>): string {
   if (route.path === '/map') {
     const preset = typeof route.query.preset === 'string' ? route.query.preset.trim() : ''

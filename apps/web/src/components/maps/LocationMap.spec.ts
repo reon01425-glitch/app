@@ -237,4 +237,41 @@ describe('LocationMap batas-dusun integration', () => {
 
     container.remove()
   })
+
+  it('disables active preset layers and removes their map features when initialPreset clears', async () => {
+    const fetchMock = createFetchMock()
+    vi.stubGlobal('fetch', fetchMock)
+
+    const container = document.createElement('div')
+    Object.defineProperty(container, 'clientWidth', { value: 1280, configurable: true })
+    Object.defineProperty(container, 'clientHeight', { value: 800, configurable: true })
+    document.body.append(container)
+
+    const queryClient = createFrameworkQueryClient({ retry: 0, staleTime: 0 })
+    wrapper = mount(LocationMap, {
+      attachTo: container,
+      global: {
+        plugins: [[FrameworkPlugin, { queryClient }]],
+      },
+      props: {
+        initialPreset: 'progeo',
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.findAll('.leaflet-gis-polygons-pane path')).toHaveLength(1)
+    expect(wrapper.get('.map-layers').text()).toContain('1')
+
+    await wrapper.setProps({ initialPreset: undefined })
+    await flushPromises()
+
+    expect(wrapper.findAll('.leaflet-gis-polygons-pane path')).toHaveLength(0)
+    expect(wrapper.get('.map-layers').text()).not.toContain('1')
+
+    await wrapper.setProps({ initialPreset: 'progeo' })
+    await flushPromises()
+    expect(wrapper.findAll('.leaflet-gis-polygons-pane path')).toHaveLength(1)
+
+    container.remove()
+  })
 })

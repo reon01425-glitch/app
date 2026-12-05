@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isGisGroupId } from '@/components/maps/gisCatalog'
-import { isPortalNavItemActive, portalNavSections, portalPresetCards, resolvePortalPageContext } from './portalNavigation'
+import { isPortalNavItemActive, portalNavSections, portalPresetCards, resolvePortalNavTarget, resolvePortalPageContext } from './portalNavigation'
 
 describe('portalNavigation', () => {
   it('maps every preset card and quick-explore nav item to a valid Drive GIS group', () => {
@@ -33,5 +33,12 @@ describe('portalNavigation', () => {
     expect(resolvePortalPageContext({ path: '/', query: {}, hash: '#tentang-kalongan' })).toBe('Tentang Kalongan')
     expect(resolvePortalPageContext({ path: '/map', query: {}, hash: '' })).toBe('Peta Interaktif')
     expect(resolvePortalPageContext({ path: '/map', query: { preset: 'progeo' }, hash: '' })).toBe('Peta · Progeo (Profil Dusun)')
+  })
+
+  it('toggles active quick-explore preset targets back to /map on repeat navigation', () => {
+    const keterpaparan = portalNavSections.flatMap((section) => section.items).find((item) => item.id === 'preset-keterpaparan')!
+    expect(resolvePortalNavTarget(keterpaparan, { path: '/', query: {}, hash: '' })).toEqual({ path: '/map', query: { preset: 'keterpaparan' } })
+    expect(resolvePortalNavTarget(keterpaparan, { path: '/map', query: { preset: 'bahaya' }, hash: '' })).toEqual({ path: '/map', query: { preset: 'keterpaparan' } })
+    expect(resolvePortalNavTarget(keterpaparan, { path: '/map', query: { preset: 'keterpaparan' }, hash: '' })).toEqual({ path: '/map' })
   })
 })

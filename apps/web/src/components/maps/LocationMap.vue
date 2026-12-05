@@ -16,7 +16,7 @@ import { mapPinsSelectSchema } from '@southneuhof/api/src/routes/(authenticated)
 import { isGisTileDataset, isProgeoDataset, type ProgeoCode } from '@southneuhof/api/src/routes/(authenticated)/gis-data/schema.ts'
 import { routeLeaveCleanup } from '@/components/routing/routeTransition'
 import { rpc } from '@/framework/rpc'
-import { gisLayers, resolvePresetActivation } from './gisCatalog'
+import { collectGroupBulkToggleLayers, gisLayers, gisResolvedCatalog, isGisGroupId, resolvePresetActivation } from './gisCatalog'
 import { evacuationStyle, gisLegend, gisPane, gisStyle } from './gisStyles'
 import GisLayerPicker from './GisLayerPicker.vue'
 import { useGisLayers } from './useGisLayers'
@@ -125,6 +125,7 @@ let gisPolygonRenderer: L.Canvas | undefined
 const dusunLabelMinZoom = 13
 let gisToggleSequence = 0
 let appliedDeepLinkKey = ''
+let activePresetGroup: string | undefined
 let locationWatch: number | undefined
 let locationMarker: L.Marker | undefined
 let activeMoveEndHandler: (() => void) | undefined
@@ -240,7 +241,17 @@ async function applyInitialDeepLinks() {
   const key = JSON.stringify({ preset: props.initialPreset ?? '', layers: props.initialLayers ?? [] })
   if (key === appliedDeepLinkKey) return
   appliedDeepLinkKey = key
-  if (!props.initialPreset && !props.initialLayers?.length) return
+  if (!props.initialPreset && !props.initialLayers?.length) {
+    if (!activePresetGroup) return
+    const previousGroup = gisResolvedCatalog.find((entry) => entry.id === activePresetGroup)
+    activePresetGroup = undefined
+    if (!previousGroup) return
+    expandedGroups.value = { ...expandedGroups.value, [previousGroup.id]: false }
+    const layersToDisable = collectGroupBulkToggleLayers(previousGroup).map((layer) => ({ id: layer.id, code: layer.code }))
+    await gis.setLayersActive(layersToDisable, false)
+    return
+  }
+  activePresetGroup = props.initialPreset && isGisGroupId(props.initialPreset) ? props.initialPreset : undefined
   const resolution = resolvePresetActivation({
     preset: props.initialPreset,
     layers: props.initialLayers,

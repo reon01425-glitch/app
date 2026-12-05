@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterLink, useRoute } from 'vue-router'
 import Icon from '@southneuhof/loom/components/base/Icon.vue'
-import { isPortalNavItemActive, portalNavSections, type PortalNavItem } from './portalNavigation'
+import { isPortalNavItemActive, portalNavSections, resolvePortalNavTarget, type PortalNavItem } from './portalNavigation'
 
 const emit = defineEmits<{
   navigate: []
@@ -11,6 +11,10 @@ const route = useRoute()
 
 function active(item: PortalNavItem): boolean {
   return isPortalNavItemActive(item, route)
+}
+
+function target(item: PortalNavItem) {
+  return resolvePortalNavTarget(item, route)
 }
 </script>
 
@@ -23,7 +27,7 @@ function active(item: PortalNavItem): boolean {
       <ul class="flex flex-col gap-1">
         <li v-for="item in section.items" :key="item.id">
           <RouterLink
-            :to="item.to"
+            :to="target(item)"
             :aria-current="active(item) ? 'page' : undefined"
             class="overlay relative flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             :class="

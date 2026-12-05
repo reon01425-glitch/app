@@ -134,4 +134,21 @@ describe('portal layout', () => {
     await flushPromises()
     expect(document.getElementById('portal-mobile-drawer')).toBeNull()
   })
+
+  it('clears the active quick-explore preset back to /map when clicked a second time', async () => {
+    const view = await mountLayout('/map')
+    const sidebar = view.wrapper.get('#portal-desktop-sidebar')
+    const keterpaparanLink = sidebar.findAll('a').find((link) => link.text().includes('Keterpaparan'))
+    expect(keterpaparanLink).toBeDefined()
+
+    await keterpaparanLink!.trigger('click')
+    await flushPromises()
+    expect(view.router.currentRoute.value.fullPath).toBe('/map?preset=keterpaparan')
+    expect(keterpaparanLink!.attributes('aria-current')).toBe('page')
+
+    await keterpaparanLink!.trigger('click')
+    await flushPromises()
+    expect(view.router.currentRoute.value.fullPath).toBe('/map')
+    expect(keterpaparanLink!.attributes('aria-current')).toBeUndefined()
+  })
 })
